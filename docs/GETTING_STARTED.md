@@ -42,8 +42,10 @@ cd DexArena
 conda create -n ms3 python=3.10
 conda activate ms3
 python -m pip install datasets "lerobot==0.4.0"
-python -m pip install --upgrade mani_skill "gymnasium==0.29.1" tyro swanlab h5py tensorboard coacd
+python -m pip install "mani_skill==3.0.0b22" "sapien==3.0.3" "gymnasium==0.29.1" tyro swanlab h5py tensorboard coacd
 ```
+
+The simulator versions are pinned. The released demonstrations were recorded, and their replay checks run, with ManiSkill 3.0.0b22 on SAPIEN 3.0.3, which ships PhysX 5.3.1. Another SAPIEN build brings another physics engine, so replays and policy scores would not be comparable with the released results; importing `tasks` warns when the installed SAPIEN or PhysX differs.
 
 LeRobot installs PyTorch (the default wheel is built for CUDA 12.6). Rendering returns images on the GPU, so the wheel has to support your GPU; on RTX 50-series cards (compute capability 12.0) reinstall the CUDA 12.8 build:
 
