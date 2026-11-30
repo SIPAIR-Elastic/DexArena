@@ -32,7 +32,7 @@ DexArena/
 ## Clone the repository
 
 ```bash
-git clone https://github.com/Qhf7/DexArena.git
+git clone https://github.com/SIPAIR-Elastic/DexArena.git
 cd DexArena
 ```
 
