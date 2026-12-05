@@ -40,6 +40,7 @@ baseline training and evaluation code.
 
 ## 📰 News
 
+- **2026-12-05** — Evaluation fix: ACT / Diffusion Policy evaluation now mounts the wrist camera on the wrist link the policies were trained with, for all 30 stage tasks. See [PR #13](https://github.com/SIPAIR-Elastic/DexArena/pull/13).
 - **2026-11-19** — Camera resolution update: the multi-view renderer gained resolution tiers (see [data_gen/render](data_gen/render/README.md)).
 - **2026-11-17** — GPU backend physics parity: gravity on parked bodies ([PR #4](https://github.com/SIPAIR-Elastic/DexArena/pull/4)) and friction on articulated objects ([PR #6](https://github.com/SIPAIR-Elastic/DexArena/pull/6)) now behave as on the CPU backend.
 - **2026-11-06** — Updated [baseline training and evaluation guides](train/TRAIN_EVAL.md), including released ACT / Diffusion Policy checkpoints and the [GR00T](docs/GROOT_DEXARENA.md) and [π0.5](docs/PI05.md) workflows. See [PR #2](https://github.com/SIPAIR-Elastic/DexArena/pull/2).
