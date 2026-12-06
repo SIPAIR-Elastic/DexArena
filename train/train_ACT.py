@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from copy import copy
 import csv
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import importlib
 import inspect
 import json
@@ -294,6 +295,28 @@ def import_task_modules(task_module: Optional[str]) -> None:
             importlib.import_module(module)
 
 
+def _policy_wrist_env_spec(env_id: str):
+    """Build this evaluation with the training wrist mount, including on reset."""
+    from mani_skill.sensors.camera import parse_camera_configs
+    from mani_skill.utils.registration import REGISTERED_ENVS
+    from utils.camera_configs import build_dexarena_fixed_wrist_camera, resolve_wrist_camera_mount
+
+    # Keep the registered defaults, asset checks and Gym wrappers local to this make.
+    task_spec = copy(REGISTERED_ENVS[env_id])
+
+    class PolicyWristEnv(task_spec.cls):
+        @property
+        def _default_sensor_configs(self):
+            cameras = parse_camera_configs(super()._default_sensor_configs)
+            mount = resolve_wrist_camera_mount(self.agent.robot, env_id, agent=self.agent)
+            wrist = build_dexarena_fixed_wrist_camera(mount=mount)
+            cameras[wrist.uid] = wrist
+            return list(cameras.values())
+
+    task_spec.cls = PolicyWristEnv
+    return replace(gym.spec(env_id), entry_point=task_spec.make)
+
+
 def make_env(args, capture_video: bool):
     import mani_skill.envs  # noqa: F401
     from mani_skill.utils.wrappers.flatten import FlattenActionSpaceWrapper
@@ -326,7 +349,9 @@ def make_env(args, capture_video: bool):
             "width": int(args.eval_sensor_size),
             "height": int(args.eval_sensor_size),
         }
+    env_spec = args.env_id
     if getattr(args, "camera_preset", None) is not None:
+        from utils.camera_configs import DEXARENA_WRIST_CAMERA_NAME, WRIST_MOUNT_BY_TASK
         from utils.pixel_cameras import (
             CAMERA_PRESETS,
             PixelObsConfig,
@@ -336,8 +361,16 @@ def make_env(args, capture_video: bool):
         # The image policies are trained on the fixed image-policy cameras
         # (docs/camera_setup/README.md); install them as the task's
         # base_camera / task_wrist_camera sensors, as the pixel RL trainers do.
+        cameras = CAMERA_PRESETS[args.camera_preset]
+        if args.env_id in WRIST_MOUNT_BY_TASK and any(
+            camera.sensor_name == DEXARENA_WRIST_CAMERA_NAME for camera in cameras
+        ):
+            # A sensor_configs override can re-pose a camera but cannot move its
+            # mount or create it, so the wrist camera is declared on the
+            # training mount before the override is applied.
+            env_spec = _policy_wrist_env_spec(args.env_id)
         env_kwargs["sensor_configs"] = PixelObsConfig(
-            cameras=CAMERA_PRESETS[args.camera_preset],
+            cameras=cameras,
             width=int(args.image_size),
             height=int(args.image_size),
         ).sensor_configs(shrink_sensors=shrink_sensors_for(args.env_id))
@@ -349,10 +382,7 @@ def make_env(args, capture_video: bool):
     if args.eval_reconfiguration_freq is not None:
         make_kwargs["reconfiguration_freq"] = args.eval_reconfiguration_freq
 
-    env = gym.make(
-        args.env_id,
-        **make_kwargs,
-    )
+    env = gym.make(env_spec, **make_kwargs)
     if isinstance(env.action_space, gym.spaces.Dict):
         env = FlattenActionSpaceWrapper(env)
     return env, env_kwargs
