@@ -1,6 +1,29 @@
 """Import every task module so that all environment ids are registered."""
+import warnings
 from importlib import import_module
 from pkgutil import iter_modules
+
+# The simulator build the released demonstrations were recorded and replay-checked with.
+RECORDED_SIMULATOR: dict[str, str] = {"sapien": "3.0.3", "physx": "105.1-physx-5.3.1.patch0"}
+
+
+def _check_simulator() -> None:
+    import sapien
+
+    installed = {"sapien": sapien.__version__, "physx": sapien.physx.version()}
+    if installed != RECORDED_SIMULATOR:
+        warnings.warn(
+            f"DexArena demonstrations were recorded with SAPIEN {RECORDED_SIMULATOR['sapien']} "
+            f"(PhysX {RECORDED_SIMULATOR['physx']}), but SAPIEN {installed['sapien']} "
+            f"(PhysX {installed['physx']}) is installed. The physics engine differs, so replays and "
+            "policy scores are not comparable with the released results; see the install section "
+            "of docs/GETTING_STARTED.md.",
+            RuntimeWarning,
+            stacklevel=2,
+        )
+
+
+_check_simulator()
 
 FAMILIES: tuple[str, ...] = (
     "cabinet_pouring",

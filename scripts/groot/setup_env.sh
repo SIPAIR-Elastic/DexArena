@@ -46,7 +46,7 @@ if "$VENV_PY" -c "import mani_skill, lerobot, swanlab, tensorboard" >/dev/null 2
   echo "[setup] ManiSkill/lerobot/logging already present — skipping."
 else
   echo "[setup] adding mani_skill + lerobot + swanlab + tensorboard ..."
-  uv pip install --python "$VENV_PY" "mani_skill==3.0.1" "lerobot==0.4.0" swanlab tensorboard
+  uv pip install --python "$VENV_PY" "mani_skill==3.0.1" "sapien==3.0.3" "lerobot==0.4.0" swanlab tensorboard
 fi
 
 HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}" \
